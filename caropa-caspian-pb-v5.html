@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>caropá aec | estúdio de arquitetura, engenharia e construção</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CAROPÁ AEC — sistema P&B, esqueleto Caspian/Fabric
+   Tokens Geist-style: cinza sólido com intenção, border-first
+   ============================================================ */
+:root{
+  --bg-100:#ffffff;
+  --bg-200:#fafafa;
+  --bg-300:#f2f2f0;
+  --line-400:#e6e6e3;
+  --line-500:#d4d4d0;
+  --ink-900:#4d4d4b;   /* texto secundário */
+  --ink-1000:#141413;  /* texto primário */
+  --inv-bg:#141413;
+  --inv-ink:#fafafa;
+  --inv-sub:#b5b5b1;
+  --display:'Plus Jakarta Sans', Helvetica, Arial, sans-serif;
+  --sans:'Plus Jakarta Sans', Helvetica, ui-sans-serif, system-ui, sans-serif;
+  --gutter:clamp(16px, .571rem + 2.14vw, 24px); /* --site--gutter Caspian: 1rem→1.5rem fluido */
+  --ease:cubic-bezier(.77, 0, .175, 1);        /* easing da casa — 22 ocorrências no CSS deles */
+  --ease-soft:cubic-bezier(.625, .05, 0, 1);
+  --radius-sm:2px;                              /* --radius--small: .125rem */
+  --t-color:.2s;                                /* durações Caspian: .2s cor, .4s transform */
+  --t-move:.4s;
+  --shadow-border:0 0 0 1px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06),0 2px 4px 0 rgba(0,0,0,.04);
+  --shadow-border-hover:0 0 0 1px rgba(0,0,0,.08),0 1px 2px -1px rgba(0,0,0,.08),0 2px 4px 0 rgba(0,0,0,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body{
+  font-family:var(--sans);
+  font-size:16px;line-height:1.55;
+  color:var(--ink-1000);
+  background:var(--bg-100);
+  overflow-x:hidden;
+}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+img{display:block;max-width:100%;outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink-1000);outline-offset:3px}
+
+/* ---------- utilitários de tipo ---------- */
+.eyebrow{
+  font-family:var(--sans);
+  font-size:16px;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-900);
+  display:flex;align-items:center;gap:12px;
+}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--ink-1000)}
+/* escala fluida Caspian: viewport 320→1440px (20rem→90rem) */
+.display-xl{ /* display: 4rem→7rem */
+  font-family:var(--display);
+  font-weight:300;
+  font-size:clamp(4rem, 3.143rem + 4.286vw, 7rem);
+  line-height:1.04;letter-spacing:-0.03em;
+  text-wrap:balance;
+}
+.display-lg{ /* h2: 2.5rem→4rem */
+  font-family:var(--display);
+  font-weight:300;
+  font-size:clamp(2.5rem, 2.071rem + 2.143vw, 4rem);
+  line-height:1.08;letter-spacing:-0.025em;
+  text-wrap:balance;
+}
+.display-md{ /* h4-ish: 1.75rem→2rem */
+  font-family:var(--display);
+  font-weight:300;
+  font-size:clamp(1.75rem, 1.679rem + .357vw, 2rem);
+  line-height:1.15;letter-spacing:-0.02em;
+  text-wrap:balance;
+}
+.it,em{font-style:normal} /* sem itálico: ênfase por peso, não por inclinação */
+.body-lg{font-size:clamp(18px,1.6vw,21px);line-height:1.6;color:var(--ink-900);text-wrap:pretty}
+.body{font-size:16px;line-height:1.6;color:var(--ink-900);text-wrap:pretty}
+
+/* ---------- marginalia de prancha (assinatura) ---------- */
+.plate{
+  font-size:16px;color:var(--ink-900);
+  letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+  display:flex;gap:24px;flex-wrap:wrap;
+}
+.plate span{white-space:nowrap}
+
+/* ---------- ticker topo ---------- */
+.ticker-bar{
+  background:var(--inv-bg);color:var(--inv-ink);
+  overflow:hidden;white-space:nowrap;
+  padding:10px 0;
+  position:relative;z-index:60;
+}
+.ticker-track{display:inline-flex;gap:0;animation:marquee 36s linear infinite;will-change:transform}
+.ticker-track span{
+  font-size:16px;letter-spacing:.08em;text-transform:uppercase;
+  padding:0 28px;position:relative;
+}
+.ticker-track span::after{
+  content:"";position:absolute;right:-3px;top:50%;
+  width:6px;height:6px;background:var(--inv-ink);
+  transform:translateY(-50%) rotate(45deg);
+}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px var(--gutter);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line-400);
+}
+.brand{
+  font-family:var(--display);font-size:26px;letter-spacing:-0.01em;
+  text-decoration:none;line-height:1;
+}
+.brand em{font-style:normal;color:var(--ink-900)}
+.brand small{font-family:var(--sans);font-size:16px;letter-spacing:.06em;color:var(--ink-900);margin-left:10px;text-transform:uppercase}
+.menu-btn{
+  display:flex;align-items:center;gap:12px;
+  font-size:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  min-height:44px;padding:0 4px;
+}
+.menu-btn .bars{display:inline-flex;flex-direction:column;gap:5px;width:26px}
+.menu-btn .bars i{height:1.5px;background:var(--ink-1000);transform-origin:50% 50%;transition:transform .35s var(--ease),opacity .2s var(--ease)}
+/* réplica do timeline GSAP: line2 scaleX→0, line1/3 rotacionam ±45° */
+.menu-open .menu-btn .bars i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.menu-open .menu-btn .bars i:nth-child(2){transform:scaleX(0);opacity:0}
+.menu-open .menu-btn .bars i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* ---------- overlay menu ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:40;
+  background:var(--inv-bg);color:var(--inv-ink);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 var(--gutter);
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path .6s var(--ease);
+  visibility:hidden;
+}
+.menu-open .overlay{clip-path:inset(0 0 0% 0);visibility:visible}
+.overlay nav{display:flex;flex-direction:column;gap:4px}
+.overlay a{
+  font-family:var(--display);
+  font-size:clamp(34px,6vw,72px);line-height:1.12;letter-spacing:-0.02em;
+  text-decoration:none;
+  display:flex;align-items:baseline;gap:20px;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),color .2s;
+  color:var(--inv-ink);
+  width:fit-content;
+}
+.overlay a:hover{color:var(--inv-sub)}
+.overlay a .n{font-family:var(--sans);font-size:16px;color:var(--inv-sub);font-variant-numeric:tabular-nums}
+.menu-open .overlay a{opacity:1;transform:none}
+.overlay .contact-line{
+  margin-top:48px;display:flex;gap:32px;flex-wrap:wrap;
+  font-size:16px;color:var(--inv-sub);
+  opacity:0;transition:opacity .5s var(--ease) .35s;
+}
+.menu-open .overlay .contact-line{opacity:1}
+.overlay .contact-line a{font-family:var(--sans);font-size:16px;color:var(--inv-ink);opacity:1;transform:none}
+
+/* ---------- botão assinatura (label desliza) ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:14px;
+  min-height:52px;padding:0 26px 0 28px; /* lado do ícone = lado do texto - 2px */
+  border:1px solid var(--ink-1000);
+  border-radius:var(--radius-sm);
+  font-size:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  text-decoration:none;overflow:hidden;position:relative;
+  background:var(--bg-100);color:var(--ink-1000);
+  transition:background var(--t-color) var(--ease),color var(--t-color) var(--ease),transform .15s ease-out;
+}
+.btn .lbl{position:relative;display:inline-block;overflow:hidden;height:1.3em}
+.btn .lbl span{display:block;transition:transform .35s var(--ease)}
+.btn .lbl span:last-child{position:absolute;top:100%;left:0}
+.btn:hover .lbl span{transform:translateY(-100%)}
+.btn:hover{background:var(--ink-1000);color:var(--bg-100)}
+.btn:active{transform:scale(.96)}
+.btn .arrow{transition:transform .35s var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+.btn.inv{border-color:var(--inv-ink);background:transparent;color:var(--inv-ink)}
+.btn.inv:hover{background:var(--inv-ink);color:var(--inv-bg)}
+
+/* ---------- seções ---------- */
+section{padding:clamp(72px,10vw,140px) var(--gutter)}
+.sec-head{display:flex;flex-direction:column;gap:24px;max-width:1200px;margin:0 auto}
+.container{max-width:1200px;margin:0 auto}
+.wide{max-width:1400px;margin:0 auto}
+.sec-rule{
+  max-width:1400px;margin:0 auto;
+  border-top:1px solid var(--line-400);
+  padding-top:20px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:clamp(40px,6vw,72px);
+}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(24px);filter:blur(4px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+.rv.in{opacity:1;transform:none;filter:blur(0)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* ---------- hero ---------- */
+.hero{padding-top:clamp(64px,9vw,120px);padding-bottom:0}
+.hero .display-xl{max-width:16ch}
+.hero-meta{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:32px;flex-wrap:wrap;margin-top:clamp(40px,5vw,64px);
+}
+.hero-meta p{max-width:44ch}
+
+/* ticker de disciplinas */
+.disc-ticker{
+  border-top:1px solid var(--line-400);border-bottom:1px solid var(--line-400);
+  overflow:hidden;white-space:nowrap;
+  padding:18px 0;margin-top:clamp(48px,6vw,80px);
+}
+.disc-track{display:inline-flex;animation:marquee 30s linear infinite;will-change:transform}
+.disc-track span{
+  font-family:var(--display);
+  font-size:clamp(20px,2.2vw,28px);
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:0 36px;position:relative;color:var(--ink-1000);
+}
+.disc-track span::after{
+  content:"";position:absolute;right:-4px;top:50%;
+  width:8px;height:8px;border:1px solid var(--ink-1000);
+  transform:translateY(-50%) rotate(45deg);
+}
+
+/* ---------- colagem hero ---------- */
+.collage{
+  display:grid;grid-template-columns:repeat(12,1fr);
+  gap:16px;padding:clamp(40px,5vw,72px) var(--gutter) 0;
+  max-width:1400px;margin:0 auto;
+}
+.collage .ph:nth-child(1){grid-column:1/6;aspect-ratio:4/5}
+.collage .ph:nth-child(2){grid-column:6/13;aspect-ratio:16/10;margin-top:64px}
+.collage .ph:nth-child(3){grid-column:2/8;aspect-ratio:16/9;margin-top:-32px}
+.collage .ph:nth-child(4){grid-column:8/12;aspect-ratio:3/4;margin-top:48px}
+
+/* placeholder prancha técnica */
+.ph{
+  position:relative;overflow:hidden;
+  background:var(--bg-200);
+  box-shadow:0 0 0 1px rgba(0,0,0,.1) inset;
+}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph .tag{
+  position:absolute;left:16px;bottom:14px;
+  font-size:16px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-1000);background:var(--bg-100);
+  padding:6px 12px;box-shadow:0 0 0 1px rgba(0,0,0,.1);
+}
+.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:transform .8s var(--ease)}
+a.ph:hover img,.card:hover .ph img{transform:scale(1.04)}
+
+/* ---------- quem somos ---------- */
+.about-grid{
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  gap:clamp(40px,6vw,96px);max-width:1400px;margin:0 auto;
+  align-items:start;
+}
+.about-grid .sticky-col{position:sticky;top:120px;display:flex;flex-direction:column;gap:24px}
+.about-copy p{margin-bottom:24px}
+.about-copy p:first-of-type{
+  font-family:var(--display);font-size:clamp(24px,2.6vw,34px);
+  line-height:1.3;letter-spacing:-0.01em;color:var(--ink-1000);
+}
+
+/* ---------- onde atuamos (01/02/03) ---------- */
+.atua{background:var(--inv-bg);color:var(--inv-ink)}
+.atua .eyebrow{color:var(--inv-sub)}
+.atua .eyebrow::before{background:var(--inv-ink)}
+.atua .body,.atua .body-lg{color:var(--inv-sub)}
+.atua-row{
+  display:grid;grid-template-columns:80px minmax(0,4fr) minmax(0,7fr);
+  gap:clamp(24px,4vw,64px);
+  padding:clamp(36px,4vw,56px) 0;
+  border-top:1px solid rgba(250,250,247,.18);
+  max-width:1400px;margin:0 auto;
+  align-items:start;
+}
+.atua-row:last-of-type{border-bottom:1px solid rgba(250,250,247,.18)}
+.atua-row .num{
+  font-family:var(--display);font-size:clamp(28px,3vw,40px);
+  font-variant-numeric:tabular-nums;color:var(--inv-sub);line-height:1;
+}
+.atua-row h3{font-family:var(--display);font-weight:300;font-size:clamp(26px,3vw,40px);line-height:1.1;letter-spacing:-0.01em}
+.atua-list{list-style:none;display:flex;flex-direction:column}
+.atua-list li{
+  padding:14px 0;border-bottom:1px solid rgba(250,250,247,.12);
+  font-size:clamp(16px,1.4vw,19px);color:var(--inv-ink);
+  display:flex;gap:16px;align-items:baseline;
+}
+.atua-list li:last-child{border-bottom:none}
+.atua-list li::before{content:"—";color:var(--inv-sub);flex-shrink:0}
+
+/* ---------- mvv ---------- */
+.mvv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-400);border:1px solid var(--line-400);max-width:1400px;margin:clamp(48px,6vw,80px) auto 0}
+.mvv>div{background:var(--bg-100);padding:clamp(28px,3vw,44px)}
+.mvv h3{font-family:var(--display);font-weight:300;font-size:24px;margin-bottom:16px}
+.mvv p{color:var(--ink-900);font-size:16px;line-height:1.6}
+
+/* ---------- projetos ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:32px auto clamp(40px,5vw,64px);max-width:1400px}
+.filter{
+  min-height:44px;padding:0 20px;
+  border:none;border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-border);
+  font-size:16px;letter-spacing:.02em;
+  background:var(--bg-100);color:var(--ink-900);
+  transition:background var(--t-color) var(--ease),color var(--t-color) var(--ease),box-shadow .15s ease-out,transform .15s ease-out;
+}
+.filter:hover{box-shadow:var(--shadow-border-hover);color:var(--ink-1000)}
+.filter:active{transform:scale(.96)}
+.filter[aria-pressed="true"]{background:var(--ink-1000);color:var(--bg-100);box-shadow:0 0 0 1px var(--ink-1000)}
+.proj-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px;max-width:1400px;margin:0 auto;
+}
+.card{display:flex;flex-direction:column;gap:14px;text-decoration:none}
+.card.exiting{opacity:0;transform:translateY(-12px);transition:opacity .15s ease-in,transform .15s ease-in} /* saída mais curta e suave que a entrada (.8s) */
+.card .ph{aspect-ratio:4/3}
+.card h3{font-family:var(--display);font-weight:300;font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-0.01em}
+.card .cats{font-size:16px;color:var(--ink-900)}
+.card.hidden{display:none}
+
+/* ---------- equipe ---------- */
+.team{background:var(--bg-200)}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(32px,4vw,56px);max-width:1400px;margin:0 auto}
+.person{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:24px;align-items:start}
+.person .ph{aspect-ratio:3/4}
+.person h3{font-family:var(--display);font-weight:300;font-size:26px;margin-bottom:10px;letter-spacing:-0.01em}
+.person p{font-size:16px;color:var(--ink-900);line-height:1.6}
+.person.lead{grid-column:1/-1;grid-template-columns:minmax(160px,260px) 1fr}
+
+/* ---------- publicações / mídia ---------- */
+.pub-list{max-width:1400px;margin:0 auto;border-top:1px solid var(--line-400)}
+.pub{
+  display:grid;grid-template-columns:140px 1fr auto;gap:clamp(20px,3vw,48px);
+  align-items:center;padding:clamp(24px,3vw,40px) 0;
+  border-bottom:1px solid var(--line-400);
+  text-decoration:none;
+  transition:background .25s var(--ease);
+}
+.pub:hover{background:var(--bg-200)}
+.pub .date{font-size:16px;color:var(--ink-900);font-variant-numeric:tabular-nums}
+.pub h3{font-family:var(--display);font-weight:300;font-size:clamp(22px,2.4vw,32px);line-height:1.2;letter-spacing:-0.01em}
+.pub .go{font-size:16px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.pub .go svg{transition:transform .3s var(--ease)}
+.pub:hover .go svg{transform:translateX(6px)}
+.midia-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1400px;margin:clamp(40px,5vw,64px) auto 0}
+.midia{
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-border);
+  padding:clamp(24px,3vw,36px);
+  display:flex;flex-direction:column;gap:16px;justify-content:space-between;
+  min-height:180px;text-decoration:none;
+  transition:background var(--t-color) var(--ease),box-shadow .15s ease-out;
+}
+.midia:hover{background:var(--bg-200);box-shadow:var(--shadow-border-hover)}
+.midia h3{font-family:var(--display);font-weight:300;font-size:24px}
+.midia span{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-900)}
+
+/* ---------- clientes ---------- */
+.clients{border-top:1px solid var(--line-400);border-bottom:1px solid var(--line-400);padding:clamp(48px,6vw,72px) 0;overflow:hidden}
+.clients .eyebrow{padding:0 var(--gutter);max-width:1400px;margin:0 auto clamp(32px,4vw,48px)}
+.cl-track{display:inline-flex;white-space:nowrap;animation:marquee 48s linear infinite;will-change:transform}
+.cl-track span{
+  font-family:var(--display);font-size:clamp(26px,3vw,40px);
+  color:var(--ink-900);padding:0 40px;position:relative;
+}
+.cl-track span::after{
+  content:"";position:absolute;right:-4px;top:50%;width:7px;height:7px;
+  background:var(--line-500);transform:translateY(-50%) rotate(45deg);
+}
+
+/* ---------- cta final / contato ---------- */
+.cta{background:var(--inv-bg);color:var(--inv-ink);text-align:left}
+.cta .eyebrow{color:var(--inv-sub)}
+.cta .eyebrow::before{background:var(--inv-ink)}
+.cta-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,96px);max-width:1400px;margin:0 auto;align-items:end}
+.cta .display-xl{color:var(--inv-ink)}
+.contact-list{list-style:none;display:flex;flex-direction:column;border-top:1px solid rgba(250,250,247,.18)}
+.contact-list a{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:20px 0;border-bottom:1px solid rgba(250,250,247,.18);
+  text-decoration:none;font-size:clamp(17px,1.5vw,20px);color:var(--inv-ink);
+  transition:transform .3s var(--ease);
+}
+.contact-list a:hover{transform:translateX(12px)}
+.contact-list a svg{flex-shrink:0}
+.contact-list .sub{display:block;font-size:16px;color:var(--inv-sub);margin-top:4px}
+
+/* ---------- footer ---------- */
+footer{background:var(--inv-bg);color:var(--inv-sub);padding:0 var(--gutter) 40px}
+.foot-inner{max-width:1400px;margin:0 auto;border-top:1px solid rgba(250,250,247,.18);padding-top:clamp(40px,5vw,64px)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,5fr) repeat(2,minmax(0,3fr));gap:clamp(32px,4vw,64px)}
+.foot-brand{font-family:var(--display);font-size:clamp(30px,3vw,44px);color:var(--inv-ink);line-height:1.05;letter-spacing:-0.02em}
+.foot-brand small{display:block;font-family:var(--sans);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--inv-sub);margin-top:12px}
+footer nav{display:flex;flex-direction:column;gap:0}
+footer nav a,.foot-grid address a{font-size:16px;color:var(--inv-ink);text-decoration:none;width:fit-content;padding:8px 0} /* hit area ~36px sem colidir */
+footer nav a:hover{color:var(--inv-sub)}
+.foot-grid address{font-style:normal;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.6}
+.foot-legal{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:clamp(48px,6vw,72px);padding-top:24px;
+  border-top:1px solid rgba(250,250,247,.12);
+  font-size:16px;color:var(--inv-sub);
+}
+.foot-legal a{color:var(--inv-ink);text-decoration:none}
+.badge-bim{
+  display:inline-flex;align-items:center;gap:10px;margin-top:20px;
+  border:1px solid rgba(250,250,247,.25);padding:10px 16px;
+  font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--inv-ink);
+  text-decoration:none;width:fit-content;
+}
+
+/* ---------- intro de página (réplica GSAP Caspian) ---------- */
+body{opacity:0}
+body.loaded{opacity:1;transition:opacity .7s ease-in-out} /* body autoAlpha .7s power1.inOut */
+/* hero: clip-path achatado → completo + scale 1.3→1, 1.5s, stagger .15 */
+.intro-clip{clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+.intro-clip>svg,.intro-clip>img{transform:scale(1.3);transform-origin:50% 50%}
+body.loaded .intro-clip{
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  transition:clip-path 1.5s var(--ease);
+}
+body.loaded .intro-clip>svg,body.loaded .intro-clip>img{
+  transform:scale(1);
+  transition:transform 1.5s var(--ease);
+}
+/* delay .4 + stagger .15 (opts do GSAP deles) */
+body.loaded .collage .intro-clip:nth-child(1),body.loaded .collage .intro-clip:nth-child(1)>svg,body.loaded .collage .intro-clip:nth-child(1)>img{transition-delay:.4s}
+body.loaded .collage .intro-clip:nth-child(2),body.loaded .collage .intro-clip:nth-child(2)>svg,body.loaded .collage .intro-clip:nth-child(2)>img{transition-delay:.55s}
+body.loaded .collage .intro-clip:nth-child(3),body.loaded .collage .intro-clip:nth-child(3)>svg,body.loaded .collage .intro-clip:nth-child(3)>img{transition-delay:.7s}
+body.loaded .collage .intro-clip:nth-child(4),body.loaded .collage .intro-clip:nth-child(4)>svg,body.loaded .collage .intro-clip:nth-child(4)>img{transition-delay:.85s}
+.intro-rise{transform:translateY(28px);opacity:0;filter:blur(4px)}
+body.loaded .intro-rise{
+  transform:none;opacity:1;filter:blur(0);
+  transition:transform 1.2s var(--ease) var(--d,.8s),opacity 1.2s var(--ease) var(--d,.8s),filter 1.2s var(--ease) var(--d,.8s);
+}
+@media (prefers-reduced-motion:reduce){
+  body{opacity:1}
+  .intro-clip{clip-path:none}
+  .intro-clip>svg,.intro-clip>img{transform:none}
+  .intro-rise{transform:none;opacity:1;filter:none}
+}
+
+/* ---------- banda scrub (hero gallery grow do Caspian) ---------- */
+.grow-band{padding:clamp(72px,10vw,140px) 0;display:flex;justify-content:center;overflow:hidden}
+.grow-band .ph{width:64vw;aspect-ratio:16/7.25} /* cresce até 100vw × 45.25vw via JS */
+
+/* ---------- asterisco por velocidade de scroll ---------- */
+.aster-wrap{display:flex;justify-content:center;padding:clamp(40px,6vw,72px) var(--gutter) 0}
+.aster{width:clamp(56px,6vw,88px);height:auto;will-change:transform}
+.aster path{stroke:var(--ink-1000);stroke-width:1.5;fill:none}
+
+/* ---------- wordmark gigante do footer (yPercent 110 → 0) ---------- */
+.foot-word{
+  display:flex;justify-content:space-between;align-items:baseline;
+  overflow:hidden;margin-top:clamp(48px,7vw,96px);
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(3.4rem,14.5vw,15rem);line-height:.95;letter-spacing:-0.05em;
+  color:var(--inv-ink);user-select:none;
+}
+.foot-word span{display:inline-block;transform:translateY(110%);transition:transform 1.4s var(--ease)}
+.foot-word.in span{transform:none}
+@media (prefers-reduced-motion:reduce){.foot-word span{transform:none}}
+
+/* ---------- responsivo ---------- */
+@media (max-width:961px){
+  .about-grid,.cta-grid{grid-template-columns:1fr}
+  .about-grid .sticky-col{position:static}
+  .proj-grid{grid-template-columns:repeat(2,1fr)}
+  .team-grid{grid-template-columns:1fr}
+  .mvv,.midia-grid{grid-template-columns:1fr}
+  .atua-row{grid-template-columns:56px 1fr;grid-template-rows:auto auto}
+  .atua-row .atua-list{grid-column:2}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .collage .ph:nth-child(1){grid-column:1/8}
+  .collage .ph:nth-child(2){grid-column:4/13;margin-top:24px}
+  .collage .ph:nth-child(3){grid-column:1/9;margin-top:16px}
+  .collage .ph:nth-child(4){grid-column:7/13;margin-top:-24px}
+}
+@media (max-width:601px){
+  .proj-grid{grid-template-columns:1fr}
+  .person{grid-template-columns:1fr}
+  .person .ph{max-width:220px}
+  .pub{grid-template-columns:1fr;gap:10px}
+  .foot-grid{grid-template-columns:1fr}
+  .collage{gap:12px}
+  .collage .ph{margin-top:0!important}
+  .collage .ph:nth-child(1){grid-column:1/13}
+  .collage .ph:nth-child(2){grid-column:1/13}
+  .collage .ph:nth-child(3){grid-column:1/13}
+  .collage .ph:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TICKER TOPO (padrão Caspian "NOW SELLING") ============ -->
+<div class="ticker-bar" aria-hidden="true">
+  <div class="ticker-track" id="tickerTop"></div>
+</div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#inicio">caropá <em>aec</em><small>desde 1997</small></a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="overlayMenu">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="menuLbl">Menu</span>
+  </button>
+</header>
+
+<!-- ============ OVERLAY MENU ============ -->
+<div class="overlay" id="overlayMenu" role="dialog" aria-label="Menu principal">
+  <nav>
+    <a href="#inicio" style="transition-delay:.10s"><span class="n">01</span>início</a>
+    <a href="#sobre" style="transition-delay:.16s"><span class="n">02</span>sobre</a>
+    <a href="#atuacao" style="transition-delay:.22s"><span class="n">03</span>onde atuamos</a>
+    <a href="#projetos" style="transition-delay:.28s"><span class="n">04</span>projetos</a>
+    <a href="#publicacoes" style="transition-delay:.34s"><span class="n">05</span>publicações</a>
+    <a href="#contato" style="transition-delay:.40s"><span class="n">06</span>contato</a>
+  </nav>
+  <div class="contact-line">
+    <a href="tel:+551130219336">+55 11 3021-9336</a>
+    <a href="mailto:contato@caropa.com.br">contato@caropa.com.br</a>
+    <span>Vila Romana — São Paulo/SP</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <div class="wide">
+    <p class="eyebrow intro-rise" style="--d:.8s">quem somos</p>
+    <h1 class="display-xl intro-rise" style="--d:.9s;margin-top:28px">Nascemos do desejo<br>de fazer <span class="it">o melhor.</span></h1>
+    <div class="hero-meta">
+      <p class="body-lg intro-rise" style="--d:1s">Somos a Caropá aec — estúdio de arquitetura, engenharia e construção, fundado por Renato Silva em 2017, com a experiência acumulada desde 1997.</p>
+      <a class="btn intro-rise" style="--d:1.1s" href="#contato">
+        <span class="lbl"><span>Fale com o estúdio</span><span>Fale com o estúdio</span></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="disc-ticker" aria-hidden="true">
+    <div class="disc-track" id="discTicker"></div>
+  </div>
+</section>
+
+<!-- ============ COLAGEM (padrão Caspian pós-hero) ============ -->
+<div class="collage">
+  <div class="ph intro-clip" data-hatch="diag"><span class="tag">Itacema — Multiuso · Residencial</span></div>
+  <div class="ph intro-clip" data-hatch="grid"><span class="tag">FLPP B32 — Corporativo</span></div>
+  <div class="ph intro-clip" data-hatch="cross"><span class="tag">B32 Teatro — Cultural</span></div>
+  <div class="ph intro-clip" data-hatch="dots"><span class="tag">Arena da Amazônia — Esportivo</span></div>
+</div>
+
+<!-- banda scrub: cresce de 64vw a 100vw amarrada ao scroll (hero gallery grow) -->
+<div class="grow-band">
+  <div class="ph" id="growPh" data-hatch="grid"><span class="tag">Complexo B32 — 10 anos de projeto</span></div>
+</div>
+
+<!-- ============ SOBRE ============ -->
+<section id="sobre">
+  <div class="sec-rule plate">
+    <span>PRANCHA 02 / 07</span><span>SOBRE</span><span>ESC. 1:100</span><span>REV. 2026</span>
+  </div>
+  <div class="about-grid">
+    <div class="sticky-col">
+      <p class="eyebrow rv">quem somos</p>
+      <h2 class="display-lg rv d1">Do desenho do objeto ao desenho <span class="it">urbano.</span></h2>
+    </div>
+    <div class="about-copy">
+      <p class="rv">Somos a Caropá aec estúdio de arquitetura, engenharia e construção, fundado por Renato Silva em 2017.</p>
+      <p class="body-lg rv">Temos em nosso DNA a experiência acumulada desde 1997 em trabalhos desenvolvidos com escritórios de arquitetura nacionais e internacionais; construtoras e incorporadoras.</p>
+      <p class="body-lg rv">A diversidade de atuação por mais de duas décadas proporciona uma visão integrada das necessidades de todos os envolvidos nos processos de conceber, projetar, construir, utilizar, operar e manter.</p>
+      <p class="body-lg rv">Tal visão estabelece maior integração entre clientes, projetistas, construtores, usuários ou operadores, proporcionando assim, melhor qualidade final das edificações.</p>
+      <p class="body-lg rv">Temos a sustentabilidade como fundamento básico em todas as escalas de projeto onde atuamos, do desenho do objeto ao desenho urbano.</p>
+      <p class="body-lg rv">Acreditamos na colaboratividade para otimizar recursos, ampliar o campo da criação, disseminar conhecimento e mudar o status quo dos processos de projeto.</p>
+      <div class="mvv rv" style="margin-top:40px">
+        <div><h3>Missão</h3><p>Viabilizar soluções completas, sustentáveis e economicamente viáveis em arquitetura, engenharia e construção.</p></div>
+        <div><h3>Visão</h3><p>Ser reconhecida como empresa que viabiliza de maneira sustentável e inovadora, soluções completas em arquitetura, engenharia e construção.</p></div>
+        <div><h3>Valores</h3><p>Colaboração, Transparência, Compromisso, Inovação e Sustentabilidade.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ONDE ATUAMOS (padrão Caspian 01/02/03) ============ -->
+<section class="atua" id="atuacao">
+  <div class="sec-head" style="max-width:1400px;margin-bottom:clamp(40px,6vw,72px)">
+    <p class="eyebrow rv">onde atuamos</p>
+    <h2 class="display-lg rv d1">Etapas distintas ou todo o processo que envolve o ato de <span class="it">edificar.</span></h2>
+  </div>
+
+  <div class="atua-row rv">
+    <span class="num">01</span>
+    <h3>Viabilidade &amp; Terreno</h3>
+    <ul class="atua-list">
+      <li>Apoio à escolha do lote</li>
+      <li>Análise/estudo de viabilidade legal</li>
+      <li>Análise/estudo de viabilidade financeira</li>
+    </ul>
+  </div>
+
+  <div class="atua-row rv">
+    <span class="num">02</span>
+    <h3>Projeto &amp; Coordenação</h3>
+    <ul class="atua-list">
+      <li>Desenvolvimento do projeto arquitetônico</li>
+      <li>Desenvolvimento dos projetos complementares</li>
+      <li>Compatibilização entre disciplinas</li>
+      <li>Detalhamento executivo</li>
+      <li>Coordenação de Projetos</li>
+      <li>Gerenciamento de Projetos</li>
+    </ul>
+  </div>
+
+  <div class="atua-row rv">
+    <span class="num">03</span>
+    <h3>Obra &amp; Otimização</h3>
+    <ul class="atua-list">
+      <li>Gerenciamento de Obras</li>
+      <li>Análise crítica de projetos com foco na otimização físico-espacial</li>
+      <li>Análise crítica de projetos com foco na Engenharia de Valor</li>
+      <li>Detalhamento de construtibilidade e manutenibilidade</li>
+      <li>Caderno de Especificações Técnicas e Manutenibilidade</li>
+    </ul>
+  </div>
+</section>
+
+<!-- asterisco técnico: rotação por velocidade de scroll (réplica Caspian) -->
+<div class="aster-wrap" aria-hidden="true">
+  <svg class="aster" id="aster" viewBox="0 0 80 80">
+    <path d="M40 4v72M4 40h72M14.5 14.5l51 51M65.5 14.5l-51 51"/>
+    <circle cx="40" cy="40" r="10"/>
+  </svg>
+</div>
+
+<!-- ============ PROJETOS ============ -->
+<section id="projetos">
+  <div class="sec-rule plate">
+    <span>PRANCHA 04 / 07</span><span>PROJETOS</span><span>22 REGISTROS</span><span>REV. 2026</span>
+  </div>
+  <div class="sec-head" style="max-width:1400px">
+    <p class="eyebrow rv">projetos</p>
+    <h2 class="display-lg rv d1">O portfólio do <span class="it">estúdio.</span></h2>
+  </div>
+  <div class="filters rv" role="group" aria-label="Filtrar projetos por categoria" id="filters"></div>
+  <div class="proj-grid" id="projGrid"></div>
+</section>
+
+<!-- ============ EQUIPE ============ -->
+<section class="team">
+  <div class="sec-rule plate" style="border-color:var(--line-500)">
+    <span>PRANCHA 05 / 07</span><span>EQUIPE</span><span>5 PESSOAS</span><span>REV. 2026</span>
+  </div>
+  <div class="sec-head" style="max-width:1400px;margin-bottom:clamp(40px,6vw,72px)">
+    <p class="eyebrow rv">sobre nós</p>
+    <h2 class="display-lg rv d1">Quem <span class="it">assina.</span></h2>
+  </div>
+  <div class="team-grid">
+    <div class="person lead rv">
+      <div class="ph" data-hatch="diag"><img src="https://caropa.com.br/wp-content/uploads/2023/01/Renato-Silva.png" alt="Renato Silva" loading="lazy" onerror="this.remove()"></div>
+      <div>
+        <h3>Renato Silva</h3>
+        <p>Desde criança um apaixonado pelo desenho. Seu primeiro contato com a área de arquitetura foi durante a formação técnica em Desenho Arquitetônico entre 1994/95. Graduou-se arquiteto e urbanista em 2001 pela UAM.</p>
+        <p style="margin-top:12px">Desde a época da graduação colaborou em escritórios de arquitetura de pequeno, médio e grande porte; em construtora e incorporadora, o que lhe deu uma visão mais abrangente dos processos de projeto, construção, operação, uso e ocupação. Em 2021 concluiu o projeto do Complexo B32, empreendimento no qual atuou durante os últimos 10 anos.</p>
+        <p style="margin-top:12px">Apaixonado por fotografia, livros e cidades, nas horas vagas se diverte com os jogos de tabuleiro da Malu, sua filha de 8 anos!</p>
+      </div>
+    </div>
+    <div class="person rv">
+      <div class="ph" data-hatch="grid"><img src="https://caropa.com.br/wp-content/uploads/2023/01/Marilisa-Bertolin.png" alt="Marilisa Bertolin" loading="lazy" onerror="this.remove()"></div>
+      <div>
+        <h3>Marilisa Bertolin</h3>
+        <p>Relações Públicas de formação, adora a arquitetura, mas entende mesmo é de relacionamentos e de comunicação! Mãe da Sarah e Maria Luisa e avó do Gael!</p>
+      </div>
+    </div>
+    <div class="person rv d1">
+      <div class="ph" data-hatch="cross"><img src="https://caropa.com.br/wp-content/uploads/2023/01/Alice-Neves.png" alt="Alice Neves" loading="lazy" onerror="this.remove()"></div>
+      <div>
+        <h3>Alice Neves</h3>
+        <p>Arquiteta pela Escola de Arquitetura da UFMG e Especialista BIM certificada pela Autodesk. Gosta da relação entre arquitetura e design gráfico, é entusiasta da metodologia BIM e curiosa por processos manuais.</p>
+      </div>
+    </div>
+    <div class="person rv">
+      <div class="ph" data-hatch="dots"><img src="https://caropa.com.br/wp-content/uploads/2024/05/Pedro_carvalho.jpeg" alt="Pedro de Carvalho" loading="lazy" onerror="this.remove()"></div>
+      <div>
+        <h3>Pedro de Carvalho</h3>
+        <p>Formado em Arquitetura e Urbanismo pela Universidade Federal de Uberlândia (UFU), possui experiência consolidada em projetos de arquitetura residencial e design de interiores, englobando todas as fases do processo, desde a concepção até a conclusão da obra. Demonstra especial interesse e habilidade na representação gráfica, com destaque para modelagem 3D e renderização de projetos.</p>
+      </div>
+    </div>
+    <div class="person rv d1">
+      <div class="ph" data-hatch="diag"><img src="https://caropa.com.br/wp-content/uploads/2025/11/foto-Ruth02_PB-scaled-e1764010424304.jpg" alt="Ruth Ferreira" loading="lazy" onerror="this.remove()"></div>
+      <div>
+        <h3>Ruth Ferreira</h3>
+        <p>Baiana em busca do seu caminho, cursa atualmente o 8º semestre de Arquitetura e Urbanismo na FAU-USP e vive seu primeiro estágio na área. Desde nova, encanta-se pelo ato de imaginar, planejar e construir. Hoje, movida pela mesma curiosidade, está na trilha de aprender a transformar e dar sentido a essas ideias.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUBLICAÇÕES + MÍDIA ============ -->
+<section id="publicacoes">
+  <div class="sec-rule plate">
+    <span>PRANCHA 06 / 07</span><span>PUBLICAÇÕES</span><span>CAROPÁ NA MÍDIA</span><span>REV. 2026</span>
+  </div>
+  <div class="sec-head" style="max-width:1400px;margin-bottom:clamp(40px,6vw,72px)">
+    <p class="eyebrow rv">publicações</p>
+    <h2 class="display-lg rv d1">Últimas <span class="it">notícias.</span></h2>
+  </div>
+  <div class="pub-list">
+    <a class="pub rv" href="https://caropa.com.br/caropa-aec-fortalece-sua-estrutura-empresarial-com-consultoria-estrategica/" target="_blank" rel="noopener">
+      <span class="date">27 · março · 2025</span>
+      <h3>Caropá aec fortalece sua estrutura empresarial com consultoria estratégica</h3>
+      <span class="go">leia mais <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+    <a class="pub rv d1" href="https://caropa.com.br/construindo-o-futuro-a-revolucao-do-bim-na-arquitetura-engenharia-e-planejamento-urbano/" target="_blank" rel="noopener">
+      <span class="date">5 · dezembro · 2024</span>
+      <h3>Construindo o Futuro: A Revolução do BIM na Arquitetura, Engenharia e Planejamento Urbano</h3>
+      <span class="go">leia mais <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+  </div>
+  <div class="midia-grid">
+    <a class="midia rv" href="https://revistaprojeto.com.br/produto/especial-grandes-obras-2022/" target="_blank" rel="noopener">
+      <span>Caropá na Mídia</span><h3>Revista Projeto</h3><span>Saiba mais →</span>
+    </a>
+    <a class="midia rv d1" href="https://caropa.com.br/wp-content/uploads/2023/06/Materia-Estado-de-SP.pdf" target="_blank" rel="noopener">
+      <span>Caropá na Mídia</span><h3>Jornal O Estado de SP</h3><span>Saiba mais →</span>
+    </a>
+    <a class="midia rv d2" href="https://caropa.com.br/wp-content/uploads/2023/06/Revista-Prisma.pdf" target="_blank" rel="noopener">
+      <span>Caropá na Mídia</span><h3>Revista Prisma</h3><span>Saiba mais →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ CLIENTES (marquee tipográfico) ============ -->
+<div class="clients">
+  <p class="eyebrow rv">nossos clientes</p>
+  <div class="cl-track" id="clTrack" aria-label="Clientes da Caropá"></div>
+</div>
+
+<!-- ============ CTA / CONTATO (padrão Caspian "Make It Yours") ============ -->
+<section class="cta" id="contato">
+  <div class="cta-grid">
+    <div>
+      <p class="eyebrow rv">contato</p>
+      <h2 class="display-xl rv d1" style="margin-top:28px">Vamos <span class="it">edificar?</span></h2>
+      <p class="body-lg rv d2" style="max-width:44ch;margin-top:32px;color:var(--inv-sub)">Arquitetura, engenharia e cidades — em etapas distintas ou em todo o processo.</p>
+      <a class="btn inv rv d3" href="mailto:contato@caropa.com.br" style="margin-top:40px">
+        <span class="lbl"><span>Enviar mensagem</span><span>Enviar mensagem</span></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </div>
+    <ul class="contact-list rv d2">
+      <li><a href="tel:+551130219336">+55 11 3021-9336 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+      <li><a href="mailto:contato@caropa.com.br">contato@caropa.com.br <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+      <li><a href="https://maps.google.com/?q=Rua+Cerro+Cor%C3%A1+585+S%C3%A3o+Paulo" target="_blank" rel="noopener"><span>Rua Cerro Corá, 585 · Conjunto 506<span class="sub">Torre I · Vila Romana — São Paulo/SP · CEP 05061-150</span></span> <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+      <li><a href="https://www.instagram.com/caropa_arquitetura/" target="_blank" rel="noopener">Instagram <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+      <li><a href="https://www.linkedin.com/company/caropaaec/" target="_blank" rel="noopener">LinkedIn <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+      <li><a href="https://www.facebook.com/caropaarquitetura" target="_blank" rel="noopener">Facebook <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-brand">caropá <em class="it">aec</em><small>arquitetura, engenharia e cidades</small></p>
+        <a class="badge-bim" href="https://bimforum.org.br/associados/caropa-arquitetura/" target="_blank" rel="noopener">Selo BIM Bronze — BIM Fórum Brasil</a>
+      </div>
+      <nav aria-label="Rodapé">
+        <a href="#inicio">início</a>
+        <a href="#sobre">sobre</a>
+        <a href="#projetos">projetos</a>
+        <a href="#publicacoes">publicações</a>
+        <a href="#contato">contato</a>
+      </nav>
+      <address>
+        <a href="tel:+551130219336">+55 11 3021-9336</a>
+        <a href="mailto:contato@caropa.com.br">contato@caropa.com.br</a>
+        <span>Rua Cerro Corá, 585 · Conjunto 506<br>Torre I · Vila Romana — São Paulo/SP<br>CEP 05061-150</span>
+      </address>
+    </div>
+    <div class="foot-word" id="footWord" aria-hidden="true"></div>
+    <div class="foot-legal">
+      <span>caropá aec © Todos os direitos reservados · <a href="https://caropa.com.br/politica-de-privacidade/" target="_blank" rel="noopener">Termos e Política de Privacidade</a></span>
+      <span>Conceito visual — estudo GOW Studio</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ dados ============ */
+const PROJECTS = [
+  ["ITACEMA",["Multiuso","Residencial"],"https://caropa.com.br/projetoscaropa/itacema/"],
+  ["BIM",["Corporativo"],"https://caropa.com.br/projetoscaropa/bim/"],
+  ["Cardoso 432",["Residencial"],"https://caropa.com.br/projetoscaropa/cardoso-432/"],
+  ["FLPP B32",["Corporativo"],"https://caropa.com.br/projetoscaropa/flpp-b32/"],
+  ["B32 – Teatro",["Cultural"],"https://caropa.com.br/projetoscaropa/b32-teatro/"],
+  ["Arena da Amazônia",["Esportivo"],"https://caropa.com.br/projetoscaropa/arena-da-amazonia/"],
+  ["PTG B28",["Comercial","Corporativo","Urbano"],"https://caropa.com.br/projetoscaropa/ptg-b28/"],
+  ["WTJK",["Comercial","Corporativo"],"https://caropa.com.br/projetoscaropa/wtjk/"],
+  ["LT7 PNBII – Panamby",["Comercial","Corporativo","Multiuso","Residencial","Urbano"],"https://caropa.com.br/projetoscaropa/lt7-pnbii-panamby/"],
+  ["UPSA",["Comercial","Residencial","Urbano"],"https://caropa.com.br/projetoscaropa/upsa/"],
+  ["TSP FLM",["Corporativo"],"https://caropa.com.br/projetoscaropa/tsp-flm/"],
+  ["ETLPB – Quinta da Baroneza – Sede Golfe",["Esportivo","Institucional"],"https://caropa.com.br/projetoscaropa/etlpb-quinta-da-baroneza-sede-golfe/"],
+  ["ETLPB – Residência Boituva",["Residencial"],"https://caropa.com.br/projetoscaropa/etlpb-residencia-boituva/"],
+  ["GMP Expo SP",["Institucional"],"https://caropa.com.br/projetoscaropa/gmp-expo-sp/"],
+  ["GMP OLI AQUA",["Esportivo"],"https://caropa.com.br/projetoscaropa/gmp-oli-aqua/"],
+  ["GMP OLI Tenis",["Esportivo"],"https://caropa.com.br/projetoscaropa/gmp-oli-tenis/"],
+  ["TSP BSBI",["Corporativo"],"https://caropa.com.br/projetoscaropa/tsp-bsbi/"],
+  ["HTB – MBP CVRD",["Industrial"],"https://caropa.com.br/projetoscaropa/htb-mbp-cvrd/"],
+  ["TSP BSBII",["Corporativo"],"https://caropa.com.br/projetoscaropa/tsp-bsbii/"],
+  ["LT7 PNBI – Panamby",["Corporativo"],"https://caropa.com.br/projetoscaropa/lt7-pnbi-panamby/"],
+  ["PTG PLZ IGT – Plaza Iguatemi",["Corporativo"],"https://caropa.com.br/projetoscaropa/ptg-plz-igt-plaza-iguatemi/"],
+  ["HTB – CyDC BSB",["Institucional"],"https://caropa.com.br/projetoscaropa/htb-cydc-bsb/"]
+];
+const CATS = ["Todos","Comercial","Corporativo","Cultural","Esportivo","Industrial","Institucional","Multiuso","Residencial","Urbano"];
+const CLIENTS = ["AAM Incorporadora","Munir Abbud","Edifício B32","FLPP","Birmann","Teatro B32","HTB Engenharia","B29","Baleia Rooftop","Dasian","Metrocasa","Partage","Tenda","Global Realty","Árbore Engenharia"];
+const HATCHES = ["diag","grid","cross","dots"];
+
+/* ============ hachuras técnicas (SVG) ============ */
+function hatchSVG(kind, seed){
+  const id = kind + '-' + seed;
+  let pat = '';
+  if(kind==='diag')  pat = `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#d4d4d0" stroke-width="1"/></pattern>`;
+  if(kind==='grid')  pat = `<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d4d4d0" stroke-width="1"/></pattern>`;
+  if(kind==='cross') pat = `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0l14 14M14 0L0 14" stroke="#dedad4" stroke-width=".8"/></pattern>`;
+  if(kind==='dots')  pat = `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#cfcfcb"/></pattern>`;
+  return `<svg aria-hidden="true" preserveAspectRatio="none"><defs>${pat}</defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+}
+document.querySelectorAll('.ph[data-hatch]').forEach((el,i)=>{
+  el.insertAdjacentHTML('afterbegin', hatchSVG(el.dataset.hatch, 's'+i));
+});
+
+/* ============ tickers (duplicar conteúdo p/ loop 50%) ============ */
+function fillTicker(el, items, times){
+  let html = '';
+  for(let t=0;t<times;t++) items.forEach(x=>html+=`<span>${x}</span>`);
+  el.innerHTML = html + html; /* duplica: keyframe anda -50% */
+}
+fillTicker(document.getElementById('tickerTop'),
+  ["caropá aec","estúdio de arquitetura, engenharia e construção","desde 1997","São Paulo — SP"],2);
+fillTicker(document.getElementById('discTicker'),
+  ["conceber","projetar","construir","utilizar","operar","manter"],2);
+fillTicker(document.getElementById('clTrack'), CLIENTS,1);
+
+/* ============ menu overlay ============ */
+const menuBtn = document.getElementById('menuBtn');
+const menuLbl = document.getElementById('menuLbl');
+menuBtn.addEventListener('click', ()=>{
+  const open = document.body.classList.toggle('menu-open');
+  menuBtn.setAttribute('aria-expanded', open);
+  menuLbl.textContent = open ? 'Fechar' : 'Menu';
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+document.querySelectorAll('.overlay a').forEach(a=>{
+  a.addEventListener('click', ()=>{
+    document.body.classList.remove('menu-open');
+    menuBtn.setAttribute('aria-expanded','false');
+    menuLbl.textContent = 'Menu';
+    document.body.style.overflow = '';
+  });
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && document.body.classList.contains('menu-open')) menuBtn.click();
+});
+
+/* ============ projetos: render + filtro ============ */
+const grid = document.getElementById('projGrid');
+grid.innerHTML = PROJECTS.map((p,i)=>{
+  const h = HATCHES[i % HATCHES.length];
+  return `<a class="card rv" href="${p[2]}" target="_blank" rel="noopener" data-cats="${p[1].join('|')}">
+    <div class="ph">${hatchSVG(h,'p'+i)}<span class="tag">${String(i+1).padStart(2,'0')}</span></div>
+    <h3>${p[0]}</h3>
+    <span class="cats">${p[1].join(' · ')}</span>
+  </a>`;
+}).join('');
+
+const filters = document.getElementById('filters');
+filters.innerHTML = CATS.map((c,i)=>
+  `<button class="filter" aria-pressed="${i===0}" data-cat="${c}">${c}</button>`).join('');
+filters.addEventListener('click', e=>{
+  const btn = e.target.closest('.filter'); if(!btn) return;
+  filters.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed','false'));
+  btn.setAttribute('aria-pressed','true');
+  const cat = btn.dataset.cat;
+  grid.querySelectorAll('.card').forEach(card=>{
+    const show = cat==='Todos' || card.dataset.cats.split('|').includes(cat);
+    if(!show && !card.classList.contains('hidden')){
+      /* saída sutil: opacity + translateY(-12px), 150ms, depois esconde */
+      card.classList.add('exiting');
+      setTimeout(()=>{ card.classList.add('hidden'); }, reduced ? 0 : 160);
+    } else if(show && card.classList.contains('hidden')){
+      card.classList.remove('hidden');
+      void card.offsetWidth; /* reflow para a transição de volta rodar */
+      card.classList.remove('exiting');
+    } else if(show){
+      card.classList.remove('exiting');
+    }
+  });
+});
+
+/* ============ reveal on scroll ============ */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+},{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ intro de página (body autoAlpha .7s) ============ */
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('loaded')));
+
+/* ============ banda scrub: 64vw → 100vw (hero grow, scrub:1) ============ */
+const growPh = document.getElementById('growPh');
+if(growPh && !reduced){
+  const band = growPh.parentElement;
+  let target = 0, current = 0, raf = null;
+  function measure(){
+    const r = band.getBoundingClientRect();
+    const vh = innerHeight;
+    /* progresso 0→1 enquanto a banda cruza a viewport (start top 80% / end center) */
+    const p = Math.min(1, Math.max(0, (vh*0.8 - r.top) / (vh*0.8 - vh*0.35)));
+    target = p;
+  }
+  function tick(){
+    current += (target - current) * 0.1; /* lerp 0.1 — mesmo do Lenis deles */
+    growPh.style.width = (64 + 36*current) + 'vw';
+    if(Math.abs(target-current) > .001){ raf = requestAnimationFrame(tick); } else { raf = null; }
+  }
+  addEventListener('scroll', ()=>{ measure(); if(!raf) raf = requestAnimationFrame(tick); }, {passive:true});
+  measure(); tick();
+}
+
+/* ============ asterisco por velocidade de scroll (decay 0.9) ============ */
+const aster = document.getElementById('aster');
+if(aster && !reduced){
+  let rot = 0, vel = 0, dir = 1, lastY = scrollY, lastT = performance.now();
+  addEventListener('scroll', ()=>{
+    const now = performance.now();
+    const v = (scrollY - lastY) / Math.max(1, now - lastT) * 1000; /* px/s */
+    dir = v >= 0 ? 1 : -1;
+    vel = Math.min(Math.abs(v), 3000) * 0.0025; /* mesmos limites do script deles */
+    lastY = scrollY; lastT = now;
+  }, {passive:true});
+  (function spin(){
+    rot += vel * dir;
+    aster.style.transform = 'rotate(' + rot + 'deg)';
+    vel *= 0.9; /* decay idêntico */
+    requestAnimationFrame(spin);
+  })();
+}
+
+/* ============ wordmark do footer: yPercent 110 → 0, stagger from center ============ */
+const fw = document.getElementById('footWord');
+if(fw){
+  const letters = 'caropá'.split('');
+  const n = letters.length, mid = (n-1)/2;
+  fw.innerHTML = letters.map((ch,i)=>{
+    const d = (Math.abs(i - mid) * 0.09).toFixed(2); /* stagger a partir do centro */
+    return `<span style="transition-delay:${d}s">${ch}</span>`;
+  }).join('');
+  new IntersectionObserver((en,obs)=>{
+    if(en[0].isIntersecting){ fw.classList.add('in'); obs.disconnect(); }
+  },{threshold:.3}).observe(fw);
+}
+</script>
+</body>
+</html>
